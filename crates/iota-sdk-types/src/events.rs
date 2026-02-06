@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use super::{Address, Identifier, ObjectId, StructTag, TypeTag};
+use crate::IdentifierRef;
 
 /// Events emitted during the successful execution of a transaction
 ///
@@ -59,10 +60,16 @@ pub struct Event {
 }
 
 impl Event {
-    fn is_system_epoch_info_event_type(&self, name: &str) -> bool {
+    const IOTA_SYSTEM_INNER: &IdentifierRef = IdentifierRef::const_new("iota_system_state_inner");
+    const SYSTEM_EPOCH_INFO_EVENT_V1: &IdentifierRef =
+        IdentifierRef::const_new("SystemEpochInfoEventV1");
+    const SYSTEM_EPOCH_INFO_EVENT_V2: &IdentifierRef =
+        IdentifierRef::const_new("SystemEpochInfoEventV2");
+
+    fn is_system_epoch_info_event_type(&self, name: &IdentifierRef) -> bool {
         self.type_.address() == Address::SYSTEM
-            && self.type_.module().as_str() == "iota_system_state_inner"
-            && self.type_.name().as_str() == name
+            && self.type_.module() == Self::IOTA_SYSTEM_INNER
+            && self.type_.name() == name
     }
 
     pub fn is_system_epoch_info_event(&self) -> bool {
@@ -70,11 +77,11 @@ impl Event {
     }
 
     pub fn is_system_epoch_info_event_v1(&self) -> bool {
-        self.is_system_epoch_info_event_type("SystemEpochInfoEventV1")
+        self.is_system_epoch_info_event_type(Self::SYSTEM_EPOCH_INFO_EVENT_V1)
     }
 
     pub fn is_system_epoch_info_event_v2(&self) -> bool {
-        self.is_system_epoch_info_event_type("SystemEpochInfoEventV2")
+        self.is_system_epoch_info_event_type(Self::SYSTEM_EPOCH_INFO_EVENT_V2)
     }
 }
 
